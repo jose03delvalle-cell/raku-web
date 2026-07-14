@@ -20,7 +20,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <Container className="flex h-36 items-center justify-between">
+      <Container className="flex h-32 items-center justify-between px-16! lg:px-24! xl:px-32!">
         <Link href="/">
           <Image
             src="/images/logo-raku.png"
@@ -29,17 +29,17 @@ export default function Navbar() {
             height={180}
             priority
             className={`w-auto transition-all duration-700 ${
-              scrolled ? "h-[74px]" : "h-[92px]"
+              scrolled ? "h-[64px]" : "h-[80px]"
             }`}
           />
         </Link>
 
         <nav
-          className={`hidden md:flex transition-colors duration-700 ${
+          className={`hidden lg:flex transition-colors duration-700 ${
             scrolled ? "text-[#1B1A18]" : "text-white"
           }`}
         >
-          <ul className="flex items-center gap-20 text-[12px] uppercase tracking-[0.35em]">
+          <ul className="flex items-center gap-10 text-[12px] uppercase tracking-[0.28em]">
             <li>
               <a href="#" className="group relative pb-1">
                 Historia
