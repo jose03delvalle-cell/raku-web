@@ -337,3 +337,67 @@ Al crecer la altura total de la página (por el fix de padding y por las cuatro 
 - **No se creó un componente de "tarjeta de producto" reutilizable en `lib/`**: `ProductRow` vive como una función local dentro de `FeaturedCollection.tsx`, no en el sistema de animaciones ni en un archivo compartido — es contenido específico de una sección, no una pieza reutilizable de infraestructura como sí lo son `Reveal` o `Parallax`.
 - **Las fotografías son `4:5` en vez de reutilizar el `3:4` de Craftsmanship**: una proporción propia para esta sección refuerza que es el punto fotográfico central de la página, sin dejar de sentirse parte de la misma familia visual (mismo color de placeholder, mismo tratamiento de aparición).
 - **Se corrigió el reset de CSS en vez de agregar `!important` a `FeaturedCollection`**: seguir el patrón previamente usado en Hero/Navbar habría ocultado el síntoma una vez más en un cuarto componente, en lugar de resolver la causa que ya se había identificado y señalado como pendiente en una revisión anterior de este proyecto.
+
+---
+
+# Construcción completa del sitio (piloto privado)
+
+## Objetivo
+
+Dejar de perfeccionar detalles y llenar la web completa con contenido real: las siete secciones pedidas, más un catálogo de once productos, cada uno con su propia página. Hero, Navbar, BrandStatement y Craftsmanship quedaron congelados — no se tocaron salvo lo estrictamente necesario para que el Navbar (que no debía modificarse) siguiera funcionando en las páginas nuevas.
+
+## Archivos nuevos
+
+- lib/products.ts — datos de los 11 productos del catálogo.
+- lib/artisans.ts — 5 perfiles de artesanas (biografías temporales, ficticias, a reemplazar más adelante).
+- components/VideoSection.tsx
+- components/OurFiber.tsx
+- components/OurArtisans.tsx
+- components/ProcessTimeline.tsx ("How Every Piece Is Made")
+- components/QualityStandards.tsx
+- components/Catalog.tsx
+- components/ProductGallery.tsx (cliente: color y galería de cada producto)
+- components/Footer.tsx (no existía ningún Footer en el proyecto)
+- app/products/[slug]/page.tsx — página individual de cada producto (`generateStaticParams`, las 11 rutas se generan estáticas en el build)
+
+## Archivos modificados
+
+- app/page.tsx — se agregaron las seis secciones nuevas y el Footer, en orden, después de FeaturedCollection.
+
+## Cambios realizados
+
+- **Video Section**: pantalla completa, inmersiva, tono oscuro y silencioso. No hay metraje real todavía — el bloque está preparado para recibir un `<video autoPlay muted loop playsInline>` más adelante (mismo criterio de "placeholder ahora, foto/video real después" que ya regía las fotografías del sitio). Se marcó explícitamente "Muted" en una esquina para dejar claro que el comportamiento previsto es ambiental, no una reproducción agresiva.
+- **Our Fiber**: explica qué es realmente el "baby alpaca" (el grado de fibra, no la edad del animal), su origen en las alturas de Puno, y por qué no necesita tintes. Incluye una fila de tres datos discretos (frecuencia de esquila, finura de la fibra, altitud) en vez de una infografía llamativa.
+- **Our Artisans**: presenta a cuatro de las cinco artesanas de `lib/artisans.ts`, con fotografía grande y una cita a modo de biografía — explícitamente temporal, para reemplazar cuando existan las historias reales.
+- **How Every Piece Is Made**: timeline vertical de seis pasos (esquila → selección → hilado → color natural → tejido a mano → inspección final), con numeración editorial en vez de íconos.
+- **Quality Standards**: cuatro prácticas concretas (inspección a mano, comercio directo pagando ~3x el valor de mercado, 100% baby alpaca sin mezclas, hecho para durar) — deliberadamente **no se inventaron certificaciones** ("GOTS", "Fair Trade Certified", etc.) que la marca no tiene; se describieron prácticas reales en su lugar, no sellos falsos.
+- **Catalog**: grilla de los 11 productos (Sweater, Cardigan, Poncho, Cape, Scarf, Gloves, Fingerless Gloves, Chullo, Beanie, Shawl, Accessories), cada uno enlazando a su propia página en `/products/[slug]`.
+- **Página de producto**: fotografía principal placeholder con 3 colores (los mismos tonos naturales sin teñir en todo el catálogo: Natural Ivory, Alpaca Stone, Deep Umber — reutilizando la paleta existente, ninguno inventado) que cambian la "fotografía" al hacer clic, galería adicional, macro-textura, descripción, material, proceso, tiempo aproximado de tejido, y la historia de la artesana que la tejió (vinculada desde `lib/artisans.ts`). Precio fijo en **$0.00** en las once páginas, tal como se pidió explícitamente.
+- **Footer**: nuevo, aparece en el home y en cada página de producto — logo, línea de marca, enlaces, año automático.
+- No se modificó ni Hero, ni Navbar, ni BrandStatement, ni Craftsmanship.
+
+## Bug evitado antes de llegar a pantalla — `Stagger` dentro de una grilla
+
+Al construir los tres datos de "Our Fiber" y las cuatro prácticas de "Quality Standards" casi repetí un bug ya documentado en este changelog: `Stagger` no renderiza un elemento propio (usa un Fragment), así que sus hijos se convierten en hijos directos de lo que sea que lo rodee. En ambos casos corregí la clase `grid grid-cols-*` para que viviera en un `<div>` envolvente y no en el propio `<Stagger>` (donde no tiene ningún efecto útil), antes de generar ninguna captura — se detectó revisando el propio código, no visualmente.
+
+## Decisión consciente — el contraste del Navbar sobre fondos oscuros
+
+Al construir la banda oscura de título de cada página de producto (y el fondo oscuro de Video Section), medí en el navegador el color real del texto del Navbar en distintas posiciones de scroll sobre el propio Hero: a partir de 80px de scroll, el texto pasa a color carbón (`#1B1A18`) **sin importar qué haya detrás** — ya ocurre hoy, sin que yo lo haya tocado, con el propio Hero (el texto es parcialmente difícil de leer sobre la fotografía a partir de ese punto, algo visible en una captura de esa zona pero fácil de no notar durante un scroll real y continuo).
+
+Como el Navbar quedó explícitamente congelado, no podía corregir esa lógica. En su lugar, usé un tono café oscuro cálido (`#4D3A2E`, ya existente en la paleta) en vez de negro/carbón puro para Video Section y para la banda de título de cada producto — así el texto carbón del Navbar tiene al menos una diferencia real de luminosidad contra la que leer, en vez de fundirse en un color idéntico. No es una solución perfecta (seguirá costando algo de lectura en el tramo intermedio de scroll, igual que ya pasa hoy sobre el Hero), pero evita que sea *peor* que el estado actual del sitio.
+
+## Validación
+
+- Se creó un commit local de respaldo (`a147f80`) antes de empezar.
+- TypeScript, ESLint y `next build` verificados sin errores — el build generó estáticamente las 11 páginas de producto (`/products/sweater`, `/products/cardigan`, ... `+8 more paths`).
+- Se probó en navegador real (Playwright, scripts temporales descartados al terminar): el selector de color de una página de producto cambia la fotografía principal correctamente; una ruta de producto inexistente (`/products/does-not-exist`) muestra la página 404 esperada; no se registró ningún error de consola real (solo el 404 de red, esperado).
+- `npm run screenshots`: 3/3 capturas generadas, con las once secciones del home y el catálogo completo verificados visualmente.
+
+## Decisiones técnicas
+
+- **Un solo `app/products/[slug]/page.tsx` dirigido por datos, no 11 archivos**: `generateStaticParams` recorre `lib/products.ts`, así que agregar un doceavo producto en el futuro es una entrada de datos, no una página nueva.
+- **La banda de título de cada producto es un bloque de color plano, no una foto**: reutilizar el tratamiento del Hero (imagen + overlay) habría sido, en la práctica, rediseñar/reimplementar ese mismo lenguaje visual en otra parte — se optó por un patrón distinto y más simple (una "portada" tipográfica oscura), coherente con la instrucción de no tocar ni redecorar el Hero.
+- **Colores del producto = paleta de fibra natural, no colores de moda inventados**: los tres tonos (Ivory, Stone, Umber) son los mismos que ya existían en `globals.css`, y a la vez refuerzan el propio contenido de "Our Fiber" (la alpaca casi no necesita tinte). Ningún color nuevo entró al proyecto.
+- **`ProductGallery` es el único componente cliente nuevo**: el cambio de color al hacer clic necesita estado de React; el resto de cada página de producto (título, specs, historia de la artesana) se quedó como Server Component, siguiendo el mismo criterio ya documentado para `Reveal`/`Stagger` en la entrega original del sistema de animaciones.
+- **Las biografías de las artesanas son explícitamente ficticias**, como autorizó el pedido — se escribieron para sonar específicas y humanas (no genéricas) precisamente para que sea fácil notar y reemplazar cada una cuando existan las historias reales, en vez de dejar un texto tan vago que nadie recuerde que hay que cambiarlo.
+- **No se generó GIF** (mismo motivo que en la entrega anterior: no hay `ffmpeg` disponible en este entorno). Se entregó un video corto (`.webm`, grabación nativa de Playwright) con un recorrido de scroll por todo el sitio, del Hero al Footer.
