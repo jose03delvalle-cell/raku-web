@@ -1,17 +1,22 @@
 import Image from "next/image";
 import Container from "./Container";
+import { Parallax, ScrollFade, PARALLAX } from "@/lib/animations";
 
 export default function Hero() {
   return (
     <section className="relative h-[100dvh] overflow-hidden">
-      <Image
-        src="/images/hero-raku.png"
-        alt="Artesana peruana tejiendo"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[82%_center]"
-      />
+      <Parallax as="div" className="absolute inset-0" distance={PARALLAX.sm}>
+        <div className="hero-image-drift absolute inset-0">
+          <Image
+            src="/images/hero-raku.png"
+            alt="Artesana peruana tejiendo"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[82%_center]"
+          />
+        </div>
+      </Parallax>
 
       {/* Directed light, not a blanket dim: a faint top/bottom grade for the
           nav and scroll cue, plus a shadow pooled only behind the copy — the
@@ -20,7 +25,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_48%_54%_at_26%_49%,rgba(0,0,0,0.58),rgba(0,0,0,0)_72%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_130%_130%_at_68%_56%,rgba(0,0,0,0)_58%,rgba(0,0,0,0.2)_100%)]" />
 
-      <div className="relative z-10 flex h-full flex-col">
+      <ScrollFade as="div" className="relative z-10 flex h-full flex-col">
         <Container className="flex flex-1 items-center px-16! lg:px-24! xl:px-32!">
           <div
             className="max-w-[480px] text-left"
@@ -64,7 +69,7 @@ export default function Hero() {
                 fontWeight: 400,
               }}
             >
-              <span className="relative pb-1!">
+              <span className="relative inline-block pb-1! transition-transform duration-700 ease-out group-hover:translate-x-1">
                 Discover RAKU
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-white/70 transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </span>
@@ -77,7 +82,7 @@ export default function Hero() {
             <span className="hero-scroll-dot absolute inset-x-0 top-0 h-2 bg-white/55" />
           </div>
         </div>
-      </div>
+      </ScrollFade>
 
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#F8F6F2] to-transparent" />
     </section>

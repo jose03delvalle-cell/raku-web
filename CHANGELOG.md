@@ -236,3 +236,52 @@ Un pase de pulido extremadamente sutil sobre el Hero y el Navbar existentes (sin
 
 - **La viñeta se implementó como una capa adicional, no reemplazando las dos existentes**: mantener las capas de contraste ya afinadas en la entrega anterior intactas y sumar solo el efecto de enfoque hacia la artesana, en vez de reajustar todo el sistema de overlays de una vez, minimiza el riesgo de reintroducir el problema de contraste ya resuelto antes.
 - **El refuerzo de contraste se concentró en el subtítulo**, que en las capturas de referencia caía sobre la zona más clara y neblinosa de la montaña (menor contraste natural que el título, que cae sobre la silueta oscura del cerro); título y CTA ya leían bien y no se tocaron más allá de compartir la sombra de texto ligeramente más fuerte.
+
+---
+
+# Capa cinematográfica: scroll, parallax y profundidad
+
+## Objetivo
+
+Convertir la página en una experiencia continua y cinematográfica —no una serie de animaciones de entrada aisladas— extendiendo exclusivamente el sistema de animaciones ya existente en `lib/animations` (sin instalar librerías nuevas): parallax muy sutil, un Hero que se desvanece durante el scroll, revelados distintos para títulos y párrafos, y una velocidad de aparición propia por sección.
+
+## Archivos modificados
+
+- lib/animations/tokens.ts (nuevos tokens `PARALLAX` y `SCROLL_FADE_SHRINK`)
+- lib/animations/useScrollTracker.ts (nuevo)
+- lib/animations/Parallax.tsx (nuevo)
+- lib/animations/ScrollFade.tsx (nuevo)
+- lib/animations/index.ts (se exportan las piezas nuevas)
+- components/Hero.tsx
+- components/BrandStatement.tsx
+- components/Craftsmanship.tsx
+- app/layout.tsx (se conectó `PageReveal`, que existía desde la entrega de animaciones pero nunca se había usado)
+- app/globals.css (nuevo keyframe `hero-image-drift`)
+
+## Cambios realizados
+
+- **Dos primitivas nuevas en el sistema de animaciones, no una librería aparte**: `Parallax` (arrastre vertical sutil mientras el elemento atraviesa el viewport) y `ScrollFade` (opacidad + elevación + achique a medida que el usuario avanza a través de un bloque). Ambas comparten un único hook de bajo nivel (`useScrollTracker`) que ya trae activación por `IntersectionObserver`, `requestAnimationFrame` y respeto a "reducir movimiento" — la misma disciplina de rendimiento que ya regía `Reveal`.
+- **El Hero ahora se desvanece, se eleva ligeramente y se achica con el scroll** (`ScrollFade` envolviendo el bloque de texto y el indicador de scroll), dando la sensación de que el contenido se disuelve hacia la sección siguiente en vez de simplemente desaparecer de la pantalla.
+- **La fotografía del Hero tiene ahora dos movimientos independientes**: un parallax sutil ligado al scroll (`Parallax`, capa separada del texto) y una deriva continua e imperceptible (`hero-image-drift`, un zoom/desplazamiento de 22 segundos en CSS puro) que le da la sensación de "fotografía viva" incluso sin que el usuario haga scroll.
+- **Títulos y párrafos ya no comparten el mismo tipo de revelado**: los títulos usan `fade-up` con mayor distancia y duración (entrada más "grande" y deliberada); los párrafos usan `fade-in` (aparecen sin desplazarse, más suaves). Esta distinción se aplicó de forma consistente en BrandStatement y Craftsmanship.
+- **Cada sección tiene su propio ritmo**: BrandStatement usa retrasos más espaciados (sensación meditativa, acorde a ser el primer respiro después del Hero cinematográfico); Craftsmanship usa retrasos más ajustados (sensación más precisa y densa, acorde a su contenido de dos columnas).
+- **El placeholder de imagen de Craftsmanship** ahora entra con `scale-in` (en vez de `fade-right`, para reforzar la sensación de profundidad) y, una vez asentado, tiene su propio parallax sutil independiente del texto.
+- **Microinteracciones en ambos CTA**: "Discover RAKU" (Hero) se desplaza 4px hacia la derecha al pasar el cursor, sumado al subrayado que ya existía; "Our Philosophy" (BrandStatement) gana un escalado muy leve (1.02×) además de su relleno deslizante existente.
+- **Se conectó `PageReveal`** (cortina de apertura que ya existía en el sistema desde la entrega de animaciones, pero nunca se había usado) en `app/layout.tsx`, enmarcando toda la visita con una entrada cinematográfica. No es un componente cliente, así que no añade JavaScript adicional al bundle.
+- No se crearon secciones nuevas, no se modificó el contenido de BrandStatement ni Craftsmanship (solo su coreografía de animación), y no se movió ningún bloque de layout.
+
+## Validación
+
+- Se creó un commit local de respaldo (`d4dcc76`) antes de tocar los componentes principales.
+- TypeScript, ESLint, `next build` y `npm run screenshots` verificados sin errores (ESLint detectó y se corrigió una escritura de refs durante el render en `useScrollTracker`, movida a un `useEffect`).
+- Se verificó el comportamiento real de scroll con un script Playwright temporal (navegador real, no solo capturas estáticas): opacidad del bloque del Hero ≈ 0.53 a mitad de su propio alto de scroll (el valor esperado por la fórmula es 0.5), sin errores de consola ni de página. El script y sus capturas de depuración se descartaron al terminar, no forman parte del repositorio.
+- Se comparó el resultado final contra la línea base capturada antes de empezar: sin regresiones de layout, mejora coherente con el objetivo. No fue necesario restaurar el commit de respaldo.
+
+## Decisiones técnicas
+
+- **Un hook compartido (`useScrollTracker`) en vez de duplicar la plumbing de scroll en cada componente**: `Parallax` y `ScrollFade` necesitan exactamente la misma disciplina (observer, rAF, cleanup, reducir movimiento) pero fórmulas de progreso distintas; centralizarla evita que un futuro tercer efecto scroll-linked reintroduzca los mismos bugs de rendimiento uno por uno.
+- **Las actualizaciones de scroll escriben directo a `element.style`, no a estado de React**: disparar un render de React en cada scroll/rAF tick sería exactamente el tipo de costo que el propio sistema de animaciones evita desde su primera entrega (documentado como principio en la sección "Sistema oficial de animaciones RAKU" de este changelog).
+- **`ScrollFade` y `Parallax` usan fórmulas de progreso distintas a propósito**: `Parallax` mide qué tan atravesado está el elemento por el viewport (0 en su borde inferior, 1 en el superior) — apropiado para elementos que el usuario ve pasar. `ScrollFade` mide cuánto se ha desplazado la parte superior del propio Hero más allá del techo del viewport — apropiado para un bloque que debe "disolverse" mientras se atraviesa, no mientras pasa de largo. Forzar ambos casos a una sola fórmula habría hecho que uno de los dos se sintiera mal ajustado.
+- **La deriva continua de la fotografía es CSS puro, no JavaScript**: es una animación ambiental sin relación con el scroll ni con la posición del usuario, así que un `@keyframes` con `animation-iteration-count: infinite` (como ya usa `hero-scroll-dot`) es la herramienta correcta — cero JavaScript adicional, cero riesgo de jank.
+- **Se mantuvo separada la coreografía de entrada del Hero (`hero-fade-in`, CSS por montaje) de los nuevos efectos de scroll**: la razón documentada en la entrega anterior (el Hero es visible de inmediato, no contenido revelado por `IntersectionObserver`) sigue siendo válida; los nuevos efectos se sumaron sin reescribir esa secuencia ya afinada.
+- **No se generó GIF**: no hay `ffmpeg` (ni herramienta equivalente) disponible en este entorno para convertir video a GIF. En su lugar se grabó un video corto (`.webm`, grabación nativa de Playwright) de un recorrido de scroll por toda la página.

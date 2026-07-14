@@ -222,6 +222,33 @@ img{
 
 }
 
+/* A very slow, continuous "living photograph" drift on the Hero image —
+   ambient movement rather than a one-off entrance, which is what makes the
+   page feel cinematic instead of merely animated. Safe against edge gaps
+   because the Hero section clips overflow and the scale never drops
+   below 1. */
+@keyframes hero-image-drift {
+
+  0%, 100%{
+
+    transform:scale(1.015) translateY(0);
+
+  }
+
+  50%{
+
+    transform:scale(1.03) translateY(-6px);
+
+  }
+
+}
+
+.hero-image-drift{
+
+  animation:hero-image-drift 22s ease-in-out infinite;
+
+}
+
 @media (prefers-reduced-motion:reduce){
 
   .hero-fade-in{
@@ -233,6 +260,12 @@ img{
   }
 
   .hero-scroll-dot{
+
+    animation:none;
+
+  }
+
+  .hero-image-drift{
 
     animation:none;
 

@@ -18,3 +18,13 @@ export const DISTANCE = {
 export const SCALE_FROM = 0.94;
 
 export const STAGGER_STEP = 0.12;
+
+/** Max translateY (px) applied by `Parallax` at the extremes of its sweep. */
+export const PARALLAX = {
+  sm: 16,
+  base: 32,
+  lg: 56,
+} as const;
+
+/** How far `ScrollFade` shrinks its content by the time it has fully receded. */
+export const SCROLL_FADE_SHRINK = 0.96;
