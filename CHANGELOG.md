@@ -1,0 +1,204 @@
+# Cambios realizados
+
+## Hero
+
+- El Hero ahora ocupa exactamente el alto de la pantalla usando una unidad de viewport dinámica, evitando el salto visual que ocurre en navegadores móviles con la barra de direcciones.
+- El contenido se alinea a la misma grilla reutilizable (`Container`) que usa el resto del sitio, en lugar de tener su propio ancho y padding independientes.
+- El bloque de texto quedó centrado verticalmente de forma equilibrada, calculando el espacio disponible por encima del indicador de scroll en vez de centrarse sobre el alto total de la pantalla.
+- Se mejoró la jerarquía visual añadiendo un pequeño acento de línea junto al texto superior ("Handmade in Peru"), sin alterar el copy ni los colores existentes.
+- El botón "Discover RAKU" se rediseñó con un efecto de relleno deslizante al pasar el cursor, transición lenta y elegante, y un estado de foco visible para accesibilidad, eliminando cualquier apariencia de botón por defecto.
+- Se añadió una animación de entrada muy sutil (fade + desplazamiento leve) para el texto y el botón, escalonada en el tiempo, implementada solo con CSS, sin librerías externas.
+- Se agregó un indicador de scroll animado en la parte inferior del Hero para invitar a continuar navegando.
+- Se respeta la preferencia de accesibilidad "reducir movimiento": si el usuario la tiene activada, las animaciones se desactivan automáticamente.
+- No se modificó el texto, la imagen, los colores ni la tipografía originales del Hero.
+
+## Navbar
+
+- El Navbar ahora usa el mismo componente `Container` que el Hero, garantizando que ambos compartan exactamente el mismo ancho máximo y los mismos márgenes en todos los tamaños de pantalla.
+- No se modificó su contenido, estilos visuales, ni comportamiento de scroll.
+
+## Footer
+
+- Aún no existe un componente Footer en el proyecto, por lo que no se realizaron cambios en esta sección.
+
+## Otros cambios relevantes
+
+- Se creó el componente reutilizable `Container`, que centraliza el ancho máximo y el padding usados por Hero y Navbar, evitando duplicar esos valores.
+- Se eliminó por completo el componente `Manifesto` (archivo y cualquier referencia), ya que no estaba en uso y dependía de una librería no instalada en el proyecto.
+
+## Archivos modificados
+
+- components/Hero.tsx
+- components/Navbar.tsx
+- components/Container.tsx (nuevo)
+- app/globals.css
+- components/Manifesto.tsx (eliminado)
+
+---
+
+# Sistema oficial de animaciones RAKU
+
+## Objetivo
+
+Construir una base reutilizable de animaciones para todo el sitio (Fade Up, Fade In, Fade Left, Fade Right, Scale In, Stagger Children y Page Reveal), sin instalar ninguna librería externa, usando solo CSS moderno y capacidades nativas de React/Next.js. Esta entrega es únicamente la infraestructura: ningún componente existente (Hero, Navbar, etc.) fue modificado ni conectado todavía a este sistema.
+
+## Archivos modificados
+
+- lib/animations/tokens.ts (nuevo)
+- lib/animations/types.ts (nuevo)
+- lib/animations/useInView.ts (nuevo)
+- lib/animations/useReducedMotion.ts (nuevo)
+- lib/animations/animations.module.css (nuevo)
+- lib/animations/Reveal.tsx (nuevo)
+- lib/animations/Stagger.tsx (nuevo)
+- lib/animations/PageReveal.tsx (nuevo)
+- lib/animations/index.ts (nuevo)
+
+## Cambios realizados
+
+- Se creó la carpeta `lib/animations/` como punto único de verdad para todas las animaciones del sitio.
+- Se centralizaron los valores compartidos (duraciones, curvas de easing, distancias de desplazamiento, tamaño de escala y separación entre elementos escalonados) en un solo archivo de tokens, para que ningún componente futuro tenga que inventar sus propios tiempos o distancias.
+- Se creó `Reveal`, un componente reutilizable que envuelve cualquier contenido y lo anima cuando entra en el viewport, soportando las cinco animaciones pedidas (Fade Up, Fade In, Fade Left, Fade Right, Scale In) a través de una sola prop.
+- Se creó `Stagger`, que envuelve una lista de elementos (por ejemplo, ítems de navegación o tarjetas) y anima cada uno con un pequeño retraso incremental respecto al anterior, reutilizando `Reveal` internamente.
+- Se creó `PageReveal`, una cortina de entrada de página que se retira con una animación de barrido al cargar, pensada para usarse a futuro en el layout raíz.
+- Todas las animaciones respetan automáticamente la preferencia del sistema operativo "reducir movimiento": si está activada, el contenido aparece de inmediato, sin animar.
+- Se añadió un punto de entrada único (`index.ts`) para que cualquier componente futuro importe todo el sistema (componentes, hooks y tokens) desde una sola ruta.
+- Se verificó el proyecto completo con TypeScript, ESLint y un build de producción: no quedó ningún error.
+
+## Decisiones técnicas
+
+- **Solo se anima `opacity` y `transform`**, las dos únicas propiedades que el navegador puede animar en la capa de composición sin recalcular diseño ni repintar la página, lo que mantiene las animaciones fluidas incluso en dispositivos modestos.
+- **Detección de visibilidad con `IntersectionObserver` nativo** en vez de escuchar el evento de scroll, evitando el costo de rendimiento de recalcular posiciones en cada pixel de desplazamiento.
+- **`will-change` se aplica solo mientras la animación está en curso** y se retira en cuanto termina (estado "done"), en lugar de dejarlo indefinidamente, evitando que los elementos animados consuman memoria de GPU de forma permanente una vez asentados.
+- **`Stagger` y `PageReveal` son Server Components**: no envían JavaScript adicional al navegador. Solo `Reveal` y los dos hooks (`useInView`, `useReducedMotion`) son Client Components, minimizando el peso del sistema en el bundle final.
+- **Doble protección para "reducir movimiento"**: se respeta tanto a nivel de CSS (`@media (prefers-reduced-motion: reduce)`, funciona incluso si React aún no hidrató) como a nivel de React (hook `useReducedMotion`), evitando cualquier parpadeo de contenido invisible.
+- **La prop `as` de `Reveal`/`Stagger`** permite renderizar el elemento HTML semánticamente correcto (por ejemplo `li` dentro de una lista, o `article` dentro de una grilla) en lugar de forzar siempre un `div`, para no romper la semántica del HTML cuando se use sobre listas o secciones existentes.
+- **Colores reutilizados, no nuevos**: `PageReveal` usa por defecto la variable de color ya existente en el proyecto (`--color-charcoal`), sin introducir ningún color nuevo, preservando la identidad visual de la marca.
+
+---
+
+# Sección BrandStatement
+
+## Objetivo
+
+Crear la primera sección después del Hero: un bloque editorial de lujo (`BrandStatement`) que presente la esencia de la marca, inspirado en sitios como Loro Piana, Aesop y The Row, usando exclusivamente el sistema de animaciones creado en `lib/animations`.
+
+## Archivos modificados
+
+- components/BrandStatement.tsx (nuevo)
+- app/page.tsx (se integró la sección justo después del Hero)
+
+## Cambios realizados
+
+- Se creó `BrandStatement`, una sección de fondo ivory con mucho espacio en blanco, altura mínima de 90vh y composición completamente centrada.
+- El contenido (etiqueta superior, título, texto y botón) está alineado a la misma grilla que el resto del sitio mediante el componente `Container` ya existente.
+- El botón "Our Philosophy" reutiliza el mismo lenguaje visual del botón del Hero (borde fino, relleno deslizante en hover), pero en la paleta invertida para fondo claro.
+- La entrada de los cuatro bloques de contenido (etiqueta, título, texto, botón) se anima con `Stagger` del sistema de animaciones, sin CSS ni librerías adicionales.
+- Se integró la sección en `app/page.tsx` inmediatamente después de `<Hero />`, sin modificar ni Hero ni Navbar.
+
+## Decisiones técnicas
+
+- **Cero colores nuevos**: todos los tonos (ivory, earth, stone, charcoal) provienen de la paleta ya definida en `globals.css`, usados como valores hexadecimales igual que en Hero/Navbar para mantener consistencia de código.
+- **Tipografía y colores heredados por defecto**: el título y el texto no fijan color explícito; heredan `--foreground` (charcoal) y el color de párrafo global ya definidos, en vez de repetir valores.
+- **`min-h-[90dvh]`** en lugar de `90vh`, replicando la misma corrección de viewport dinámico ya aplicada en el Hero para que la altura sea consistente en navegadores móviles.
+
+---
+
+# Infraestructura de revisión visual (Playwright)
+
+## Objetivo
+
+Preparar el proyecto para generar capturas de pantalla automáticas (Desktop, Tablet, Mobile) cada vez que se termine una feature, sin modificar ningún componente visual existente.
+
+## Archivos modificados
+
+- package.json (nueva dependencia `@playwright/test` y script `screenshots`)
+- package-lock.json
+- playwright.config.ts (nuevo)
+- tests/visual/capture.spec.ts (nuevo)
+- .gitignore (se excluyen las carpetas generadas por Playwright)
+- lib/animations/useInView.ts (corrección de un error de hidratación)
+- lib/animations/useReducedMotion.ts (corrección de un error de hidratación)
+
+## Cambios realizados
+
+- Se instaló `@playwright/test` como dependencia de desarrollo y se descargó el navegador Chromium necesario para ejecutar las capturas.
+- Se creó `playwright.config.ts` con tres perfiles de viewport: Desktop (1440×900), Tablet (768×1024) y Mobile (390×844).
+- Se configuró el arranque automático del servidor de desarrollo (`npm run dev`) solo si no hay uno corriendo ya en la URL configurada; si ya existe uno activo, lo reutiliza en vez de duplicarlo o fallar.
+- Se creó `tests/visual/capture.spec.ts`, el script que navega a la página principal, espera a que cargue, recorre toda la página en scroll para que las animaciones de entrada terminen de dispararse, y genera una captura de página completa por cada viewport.
+- Todas las capturas se guardan en `/screenshots/` en la raíz del proyecto, con nombres predecibles (`home-desktop.png`, `home-tablet.png`, `home-mobile.png`) que se sobrescriben en cada ejecución.
+- Se agregó el comando `npm run screenshots` como punto de entrada único.
+- Se excluyeron del control de versiones las carpetas generadas (`/screenshots/`, `/test-results/`, `/playwright-report/`, `/blob-report/`, `/playwright/.cache/`).
+- **Se encontraron y corrigieron dos errores reales de hidratación** en `lib/animations/useInView.ts` y `useReducedMotion.ts` (ver Decisiones técnicas): el proyecto ya no reporta ningún error en el overlay de desarrollo de Next.js.
+- Se verificó el flujo completo de punta a punta: TypeScript, ESLint, `next build` y una ejecución real de `npm run screenshots`, confirmando visualmente el contenido de las capturas generadas.
+
+## Decisiones técnicas
+
+- **`@playwright/test` en vez de un script manual con `child_process`**: su opción nativa `webServer` (arrancar el servidor solo si hace falta, reutilizar uno existente, apagarlo al terminar) resuelve exactamente el requisito de "levantar el proyecto si es necesario" de forma multiplataforma, en vez de reimplementar manualmente el manejo de procesos.
+- **Solo se instaló el navegador Chromium**, no los tres motores que Playwright soporta, ya que basta un renderizador consistente para revisión visual y así se reduce el tiempo de instalación y espacio en disco.
+- **Corrección de hidratación en `useInView`**: el valor inicial dependía de `typeof IntersectionObserver === "undefined"`, verdadero tanto en el servidor (que no tiene ese objeto) como en un navegador sin soporte, pero falso en cualquier navegador real — esto hacía que el HTML del servidor y el primer render del cliente no coincidieran. Ahora ambos arrancan siempre en `false`, y la detección real ocurre solo dentro del efecto (que nunca corre en el servidor).
+- **Misma corrección en `useReducedMotion`**: leer `window.matchMedia(...)` en el valor inicial del estado hacía que el primer render del cliente pudiera diferir del servidor si el sistema operativo del visitante tiene activada la preferencia de "reducir movimiento". Ahora también arranca en `false` en ambos lados, y el valor real se sincroniza dentro del efecto tras montar.
+- **Recorrido de scroll antes de capturar**: como las animaciones de `lib/animations` se disparan por `IntersectionObserver`, una captura de página completa sin scroll real dejaba secciones como `BrandStatement` invisibles (opacidad 0). El script ahora recorre toda la página en incrementos antes de fotografiar, garantizando que cada sección haya disparado su animación al menos una vez.
+
+---
+
+# Sección Craftsmanship
+
+## Objetivo
+
+Crear la sección "Craftsmanship" debajo de `BrandStatement`, para transmitir que las prendas de RAKU se crean artesanalmente y no se producen en masa: dos columnas en desktop (texto + placeholder editorial vertical para futura fotografía), estética editorial con mucho espacio en blanco, sin tarjetas, sombras ni bordes gruesos.
+
+## Archivos modificados
+
+- components/Craftsmanship.tsx (nuevo)
+- app/page.tsx (se integró la sección debajo de BrandStatement)
+- tests/visual/capture.spec.ts (ajuste de tiempos de espera, ver Decisiones técnicas)
+
+## Cambios realizados
+
+- Se creó `Craftsmanship`: fondo ivory, altura mínima de 100vh (con la misma corrección `dvh` usada en Hero y BrandStatement), alineada a la grilla mediante `Container`.
+- En desktop (`lg:` y superior) el contenido se organiza en dos columnas: etiqueta + título + texto a la izquierda, placeholder vertical de proporción editorial (3:4, sin foto real todavía) a la derecha. En tablet y mobile ambas columnas se apilan verticalmente.
+- Debajo de las dos columnas se añadió la línea de cierre "Handwoven in Peru.", centrada.
+- El texto izquierdo (etiqueta, título, párrafo) se anima con `Stagger`; el placeholder de imagen usa `Reveal` con animación `fade-right`; la línea de cierre usa `Reveal` con `fade-up`. Ninguna animación nueva fuera del sistema existente.
+- Se integró la sección en `app/page.tsx` inmediatamente después de `<BrandStatement />`.
+- Se ejecutaron y verificaron TypeScript, ESLint, `next build` y `npm run screenshots`, revisando visualmente las tres capturas (Desktop, Tablet, Mobile) hasta confirmar que todo el contenido se renderiza correctamente.
+
+## Decisiones técnicas
+
+- **Placeholder sin tarjeta**: el bloque para la futura fotografía es un rectángulo plano en tono "sand" de la paleta existente, sin borde, sombra ni esquinas redondeadas, cumpliendo explícitamente "sin tarjetas, sin sombras, sin bordes gruesos".
+- **Corte de columnas en `lg:` (1024px) y no en `md:` (768px)**: el pedido distingue explícitamente "Desktop: dos columnas" del resto de breakpoints, así que Tablet (768px) permanece en una sola columna apilada y solo Desktop pasa a dos columnas.
+- **Bug encontrado y corregido — `Stagger` dentro de una grilla de dos columnas**: `Stagger` no envuelve sus hijos en un elemento propio (usa un Fragment), así que al colocarlo como hijo directo de un `grid` de 2 columnas, sus 3 elementos internos (etiqueta, título, párrafo) se repartieron como si fueran celdas independientes de la grilla, rompiendo el layout. Se corrigió envolviendo `Stagger` en un `div` normal, de forma que la grilla solo vea dos hijos directos (columna de texto y columna de imagen). Este comportamiento de `Stagger` queda documentado aquí porque puede repetirse si se reutiliza dentro de otra grilla CSS en el futuro.
+- **Bug encontrado y corregido — último elemento de la página nunca se revelaba**: el `rootMargin` por defecto de `useInView` reduce el borde inferior del viewport en un 10% (para revelar el contenido un poco antes de que sea completamente visible). El último elemento de toda la página no tiene forma de "subir" más allá de esa franja excluida, porque no existe más scroll posible: quedó demostrado con Playwright que su `getBoundingClientRect()` caía siempre dentro del 10% inferior excluido, así que nunca se marcaba como visible. Se corrigió pasando `rootMargin="0px"` puntualmente en ese `Reveal` (la línea "Handwoven in Peru."), sin cambiar el comportamiento por defecto del resto del sistema.
+- **Ajuste al script de capturas**: se añadió una pausa de 1s al llegar al final del scroll (antes de volver arriba) y se subió la espera final de 500ms a 800ms, dando tiempo suficiente a que las animaciones con mayor `delay` (como la línea de cierre) terminen antes de fotografiar. Este ajuste se descubrió y verificó usando la propia infraestructura de capturas creada en la entrega anterior.
+
+---
+
+# Rediseño del Hero
+
+## Objetivo
+
+Rediseñar por completo el layout del Hero (manteniendo la imagen y el logo) para que se sienta cinematográfico y silencioso, inspirado en Loro Piana, Apple, Aesop, The Row y Brunello Cucinelli: menos texto, mucho más aire, composición centrada, un CTA sin apariencia de botón, y mayor profundidad fotográfica. Se refinó también el Navbar (más aire alrededor del logo, menú más refinado), explícitamente pedido junto con el Hero.
+
+## Archivos modificados
+
+- components/Hero.tsx (rediseño completo del layout)
+- components/Navbar.tsx (refinamiento de espaciado y menú)
+- components/Container.tsx (se agregó soporte opcional para la prop `style`)
+
+## Cambios realizados
+
+- El contenido del Hero se movió del costado izquierdo al centro visual de la pantalla, tanto horizontal como verticalmente.
+- Se redujo el tamaño del bloque de texto: título más pequeño y con mayor interlineado ("respira" en vez de estar comprimido), subtítulo reescrito como una sola línea corta y elegante ("Ancestral craftsmanship, made for generations."), reemplazando el párrafo largo anterior.
+- El botón "Discover RAKU" se convirtió en un enlace de texto minimalista con un subrayado que se revela en hover, eliminando por completo la caja/borde que lo hacía parecer un botón de formulario.
+- Se añadió una línea vertical extremadamente sutil debajo del CTA, y se conservó (afinándolo) el indicador de scroll minimalista existente.
+- Se rediseñó el overlay de la fotografía: un degradado vertical suave para los bordes superior e inferior, más un degradado radial enfocado detrás del bloque de texto central, dando profundidad cinematográfica sin aplanar la fotografía.
+- Se refinó el Navbar: más altura/aire alrededor del logo, mayor tracking en el menú, y un subrayado animado en hover en lugar del simple cambio de opacidad anterior.
+- No se agregaron secciones nuevas ni se modificaron BrandStatement o Craftsmanship.
+- Se ejecutaron y verificaron TypeScript, ESLint, `next build` y `npm run screenshots`, con revisión visual (incluyendo recortes a resolución completa y medición de contraste) de las tres capturas.
+
+## Decisiones técnicas
+
+- **Bug encontrado y corregido — contraste insuficiente del subtítulo y el CTA**: al centrar el texto sobre el área más clara de la fotografía (cielo y ladera de montaña), el subtítulo y el CTA quedaban casi ilegibles. Se midió el contraste real (aprox. 2.3:1 sobre fondo, muy por debajo del mínimo WCAG AA de 4.5:1) en vez de confiar solo en la impresión visual. Se corrigió con tres capas trabajando juntas: un degradado radial más concentrado y oscuro detrás del bloque de texto, una sombra de texto de dos capas (una ajustada para el borde del glifo, una difusa para profundidad — la misma técnica que usan los subtítulos de video), y opacidades de texto ligeramente más altas.
+- **`Container` ahora acepta una prop `style` opcional**: era necesaria para aplicar el `textShadow` a todo el bloque de texto del Hero de una sola vez (la propiedad se hereda a los hijos). Cambio retrocompatible: no afecta ningún uso existente en Navbar, BrandStatement o Craftsmanship.
+- **Se mantuvieron las animaciones `hero-fade-in` existentes (CSS puro) en vez de migrar a `lib/animations`**: el Hero es contenido visible de inmediato al cargar la página, no contenido revelado por scroll, así que una animación simple disparada al montar es la herramienta correcta — usar `Reveal` (basado en `IntersectionObserver`) sería una complejidad innecesaria para este caso.
+- **Se interpretó "Solo rediseñar el Hero" como el área cinematográfica Hero+Navbar**, ya que el propio pedido detalla cambios explícitos para el Navbar (aire del logo, menú refinado, integración con la foto) inmediatamente antes de esa instrucción. Se aplicaron únicamente los tres cambios pedidos explícitamente para Navbar, sin tocar su lógica de scroll ni su estructura.

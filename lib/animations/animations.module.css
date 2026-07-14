@@ -1,0 +1,171 @@
+/* ==========================================================
+   RAKU ANIMATION SYSTEM
+   Only `opacity` and `transform` are animated (GPU-composited,
+   no layout/repaint cost).
+   ========================================================== */
+
+.fadeUp,
+.fadeIn,
+.fadeLeft,
+.fadeRight,
+.scaleIn {
+  opacity: 0;
+}
+
+.fadeUp {
+  transform: translateY(var(--reveal-distance, 24px));
+}
+
+.fadeLeft {
+  transform: translateX(calc(var(--reveal-distance, 24px) * -1));
+}
+
+.fadeRight {
+  transform: translateX(var(--reveal-distance, 24px));
+}
+
+.scaleIn {
+  transform: scale(var(--reveal-scale, 0.94));
+}
+
+/* Active phase: will-change is scoped to this class only, and is
+   dropped once the element settles into .done, so elements are not
+   promoted to their own compositor layer indefinitely. */
+.inView {
+  will-change: transform, opacity;
+  animation-duration: var(--reveal-duration, 0.8s);
+  animation-timing-function: var(--reveal-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  animation-delay: var(--reveal-delay, 0s);
+  animation-fill-mode: forwards;
+}
+
+.fadeUp.inView {
+  animation-name: revealFadeUp;
+}
+
+.fadeIn.inView {
+  animation-name: revealFadeIn;
+}
+
+.fadeLeft.inView {
+  animation-name: revealFadeLeft;
+}
+
+.fadeRight.inView {
+  animation-name: revealFadeRight;
+}
+
+.scaleIn.inView {
+  animation-name: revealScaleIn;
+}
+
+/* Resting state once the animation has finished. */
+.done {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes revealFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance, 24px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes revealFadeLeft {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--reveal-distance, 24px) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealFadeRight {
+  from {
+    opacity: 0;
+    transform: translateX(var(--reveal-distance, 24px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(var(--reveal-scale, 0.94));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================
+   PAGE REVEAL
+   A full-viewport curtain that wipes away on load. Pure CSS,
+   no JavaScript required to run.
+   ========================================================== */
+
+.pageRevealOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--reveal-page-color, var(--color-charcoal, #1b1a18));
+  transform-origin: bottom;
+  animation: pageRevealWipe var(--reveal-duration, 1.2s)
+    var(--reveal-ease, cubic-bezier(0.65, 0, 0.35, 1))
+    var(--reveal-delay, 0.15s) forwards;
+  pointer-events: none;
+}
+
+@keyframes pageRevealWipe {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+/* ==========================================================
+   REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeUp,
+  .fadeIn,
+  .fadeLeft,
+  .fadeRight,
+  .scaleIn {
+    opacity: 1;
+    transform: none;
+  }
+
+  .inView {
+    animation: none;
+    will-change: auto;
+  }
+
+  .pageRevealOverlay {
+    animation: none;
+    display: none;
+  }
+}
