@@ -202,3 +202,37 @@ Rediseñar por completo el layout del Hero (manteniendo la imagen y el logo) par
 - **`Container` ahora acepta una prop `style` opcional**: era necesaria para aplicar el `textShadow` a todo el bloque de texto del Hero de una sola vez (la propiedad se hereda a los hijos). Cambio retrocompatible: no afecta ningún uso existente en Navbar, BrandStatement o Craftsmanship.
 - **Se mantuvieron las animaciones `hero-fade-in` existentes (CSS puro) en vez de migrar a `lib/animations`**: el Hero es contenido visible de inmediato al cargar la página, no contenido revelado por scroll, así que una animación simple disparada al montar es la herramienta correcta — usar `Reveal` (basado en `IntersectionObserver`) sería una complejidad innecesaria para este caso.
 - **Se interpretó "Solo rediseñar el Hero" como el área cinematográfica Hero+Navbar**, ya que el propio pedido detalla cambios explícitos para el Navbar (aire del logo, menú refinado, integración con la foto) inmediatamente antes de esa instrucción. Se aplicaron únicamente los tres cambios pedidos explícitamente para Navbar, sin tocar su lógica de scroll ni su estructura.
+
+---
+
+# Refinamiento sutil del Hero y el Navbar
+
+## Objetivo
+
+Un pase de pulido extremadamente sutil sobre el Hero y el Navbar existentes (sin rediseñar ni mover bloques), buscando que la fotografía se sienta más editorial, el texto lea mejor sin oscurecer la imagen, y el Navbar transmita más cuidado tipográfico — nada que un visitante señale como "diferente", pero que se sienta mejor resuelto.
+
+## Archivos modificados
+
+- components/Hero.tsx
+- components/Navbar.tsx
+- app/globals.css (solo la duración de la animación del indicador de scroll)
+
+## Cambios realizados
+
+- **Viñeta nueva para dirigir la mirada hacia la artesana**: se añadió una tercera capa de overlay, un degradado radial centrado en su posición que se mantiene completamente transparente ahí y solo oscurece muy levemente las esquinas del encuadre, sin aplanar ni oscurecer el resto de la fotografía.
+- **Contraste del subtítulo reforzado puntualmente**: el degradado radial que ya oscurecía el área detrás del texto se agrandó e intensificó ligeramente (cubriendo mejor la línea del subtítulo, no solo el título), y la sombra de texto compartida se intensificó un poco. El subtítulo pasó de blanco 85% a 90% de opacidad.
+- **Espaciado afinado entre título, subtítulo y CTA**: el subtítulo se acercó un poco al título (relación de lectura más cercana) y el CTA "Discover RAKU" se separó un poco más del subtítulo (para marcar la transición de "leer" a "actuar"). Cambios de unos pocos píxeles, no de estructura.
+- **Indicador de scroll más minimalista**: línea y punto ligeramente más pequeños y tenues, y animación más lenta (1.8s → 2.4s) para una sensación más silenciosa.
+- **Navbar más elegante**: los enlaces del menú ahora tienen algo más de tracking (0.28em → 0.3em), peso tipográfico más ligero, y una microinteracción de opacidad (75% en reposo, 100% al pasar el cursor) sumada al subrayado que ya existía.
+- No se movió ningún bloque, no se tocó la composición del Hero, ni se modificaron BrandStatement o Craftsmanship.
+
+## Validación
+
+- Se creó un commit local de respaldo (`9d9c169`) antes de tocar Hero/Navbar, como red de seguridad.
+- Se generaron capturas antes y después de los tres cambios (Desktop, Tablet, Mobile) y se compararon recortes ampliados de las zonas afectadas (subtítulo, menú), confirmando una mejora perceptible pero discreta, sin regresiones de layout.
+- TypeScript, ESLint, `next build` y `npm run screenshots` verificados sin errores.
+
+## Decisiones técnicas
+
+- **La viñeta se implementó como una capa adicional, no reemplazando las dos existentes**: mantener las capas de contraste ya afinadas en la entrega anterior intactas y sumar solo el efecto de enfoque hacia la artesana, en vez de reajustar todo el sistema de overlays de una vez, minimiza el riesgo de reintroducir el problema de contraste ya resuelto antes.
+- **El refuerzo de contraste se concentró en el subtítulo**, que en las capturas de referencia caía sobre la zona más clara y neblinosa de la montaña (menor contraste natural que el título, que cae sobre la silueta oscura del cerro); título y CTA ya leían bien y no se tocaron más allá de compartir la sombra de texto ligeramente más fuerte.

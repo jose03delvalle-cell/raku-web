@@ -39,37 +39,37 @@ export default function Navbar() {
             scrolled ? "text-[#1B1A18]" : "text-white"
           }`}
         >
-          <ul className="flex items-center gap-10 text-[12px] uppercase tracking-[0.28em]">
+          <ul className="flex items-center gap-10 text-[12px] font-light uppercase tracking-[0.3em]">
             <li>
-              <a href="#" className="group relative pb-1">
+              <a href="#" className="group relative pb-1 opacity-75 transition-opacity duration-500 hover:opacity-100">
                 Historia
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </a>
             </li>
 
             <li>
-              <a href="#" className="group relative pb-1">
+              <a href="#" className="group relative pb-1 opacity-75 transition-opacity duration-500 hover:opacity-100">
                 Comunidades
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </a>
             </li>
 
             <li>
-              <a href="#" className="group relative pb-1">
+              <a href="#" className="group relative pb-1 opacity-75 transition-opacity duration-500 hover:opacity-100">
                 Productos
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </a>
             </li>
 
             <li>
-              <a href="#" className="group relative pb-1">
+              <a href="#" className="group relative pb-1 opacity-75 transition-opacity duration-500 hover:opacity-100">
                 Calidad
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </a>
             </li>
 
             <li>
-              <a href="#" className="group relative pb-1">
+              <a href="#" className="group relative pb-1 opacity-75 transition-opacity duration-500 hover:opacity-100">
                 Contacto
                 <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-700 ease-out group-hover:scale-x-100" />
               </a>
