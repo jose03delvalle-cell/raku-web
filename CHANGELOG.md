@@ -285,3 +285,55 @@ Convertir la página en una experiencia continua y cinematográfica —no una se
 - **La deriva continua de la fotografía es CSS puro, no JavaScript**: es una animación ambiental sin relación con el scroll ni con la posición del usuario, así que un `@keyframes` con `animation-iteration-count: infinite` (como ya usa `hero-scroll-dot`) es la herramienta correcta — cero JavaScript adicional, cero riesgo de jank.
 - **Se mantuvo separada la coreografía de entrada del Hero (`hero-fade-in`, CSS por montaje) de los nuevos efectos de scroll**: la razón documentada en la entrega anterior (el Hero es visible de inmediato, no contenido revelado por `IntersectionObserver`) sigue siendo válida; los nuevos efectos se sumaron sin reescribir esa secuencia ya afinada.
 - **No se generó GIF**: no hay `ffmpeg` (ni herramienta equivalente) disponible en este entorno para convertir video a GIF. En su lugar se grabó un video corto (`.webm`, grabación nativa de Playwright) de un recorrido de scroll por toda la página.
+
+---
+
+# Nueva sección: FeaturedCollection
+
+## Objetivo
+
+Crear la sección "Featured Collection" inmediatamente después de Craftsmanship, para que el visitante entienda de inmediato qué vende RAKU: cuatro categorías de producto (Sweaters, Scarves, Chullos, Accessories), en una composición editorial inspirada en Loro Piana — sin tarjetas, sin lenguaje de e-commerce, sin grillas típicas.
+
+## Archivos modificados
+
+- components/FeaturedCollection.tsx (nuevo)
+- app/page.tsx (se integró la sección debajo de Craftsmanship)
+- app/globals.css (corrección de fondo, ver "Bug encontrado y corregido")
+- tests/visual/capture.spec.ts (se endureció la rutina de scroll, ver "Bug encontrado y corregido")
+
+## Cambios realizados
+
+- **Composición en zigzag, no en grilla**: cada una de las cuatro categorías es un bloque de dos columnas (fotografía grande + copy) que alterna de lado en cada fila — imagen a la izquierda en Sweaters y Chullos, a la derecha en Scarves y Accessories — leyéndose como un spread de revista, no como un catálogo.
+- **Fotografías grandes (placeholder por ahora)**: cada imagen usa una proporción `4:5`, ocupando toda su columna — deliberadamente más grande que el placeholder ya usado en Craftsmanship (`3:4`), para que esta sección se sienta como el punto fotográfico más importante de la página.
+- **Cada bloque tiene numeración editorial discreta** ("01"–"04") en vez de un ícono o etiqueta de categoría, reforzando la lectura de catálogo editorial.
+- **Título y párrafo con el mismo lenguaje de revelado que el resto del sitio**: nombre de producto en `fade-up` grande y deliberado, descripción en `fade-in` suave — la misma distinción título/párrafo establecida en BrandStatement y Craftsmanship, aplicada aquí también.
+- **Parallax sutil únicamente en las fotografías** (`Parallax` del sistema de animaciones, la misma pieza usada en Craftsmanship), no en el texto — es donde aporta valor real: el usuario pasa varios segundos de scroll frente a cada imagen grande, tiempo suficiente para notar el movimiento.
+- **CTA discreto por bloque** ("Explore Sweaters", etc.): un enlace de texto con subrayado animado y un desplazamiento de 4px al pasar el cursor — el mismo lenguaje de microinteracción ya usado en el CTA del Hero, no un botón.
+- No se instaló ninguna librería nueva; todo el movimiento usa exclusivamente `Reveal` y `Parallax` de `lib/animations`.
+
+## Bug encontrado y corregido — el reset de CSS anulaba el padding de `Container` en toda la página
+
+Al revisar las capturas de esta sección apareció un defecto visible: la línea de cierre "Handwoven in Peru." (Craftsmanship) tocaba literalmente el encabezado "Featured Collection", sin ningún espacio entre ambos. Medido en el navegador real, el padding de `Container` (`py-32`, `px-16 lg:px-24 xl:px-32`) se calculaba en **0px** en toda la página.
+
+La causa: el reset `*, *::before, *::after { margin:0; padding:0; }` en `app/globals.css` estaba escrito **fuera de cualquier `@layer`**. Tailwind v4 (`@import "tailwindcss"`) coloca sus propias utilidades dentro de `@layer theme, base, components, utilities`, y por la especificación de CSS Cascade Layers, **cualquier regla sin layer gana automáticamente sobre cualquier regla dentro de un layer**, sin importar especificidad. Ese reset llevaba anulando en silencio el `padding`/`margin` de Tailwind en todo el sitio desde el principio del proyecto — Hero y Navbar no lo sufrían porque ya usaban `!important` explícito en sus clases de espaciado (por una razón entonces desconocida, documentada ahora), pero `Container`, `BrandStatement` y `Craftsmanship` nunca tuvieron el padding que su código pedía.
+
+**Corrección de raíz**: se envolvió el reset en `@layer base { ... }` en `app/globals.css`, en vez de seguir parcheando cada componente con `!important`. Con esto, el orden natural de capas de Tailwind vuelve a funcionar: las utilidades (capa `utilities`) ganan sobre el reset (capa `base`) sin necesidad de `!important` en ningún lado. Efecto inmediato: `BrandStatement` y `Craftsmanship` ahora tienen, por primera vez, el aire real que su código siempre pidió — un cambio puramente correctivo, no de diseño, y coherente con el propio objetivo de esta entrega ("muchísimo aire").
+
+## Bug encontrado y corregido — el script de capturas subestimaba la altura de la página
+
+Al crecer la altura total de la página (por el fix de padding y por las cuatro fotografías grandes de esta sección), el bloque "Accessories" apareció con opacidad 0 en la captura final — invisible, aunque ocupando su espacio en el layout. La causa: `tests/visual/capture.spec.ts` medía `document.body.scrollHeight` **una sola vez** al iniciar su rutina de scroll; con una página más alta que antes, esa medición tomada demasiado temprano se quedó corta y el recorrido automático se detuvo antes de llegar al final, dejando el último bloque sin disparar su animación de entrada (`IntersectionObserver`) antes de la captura.
+
+**Corrección**: el script ahora relee `document.body.scrollHeight` en cada iteración del bucle (en vez de una sola vez) y agrega un `scrollTo` explícito al final como red de seguridad. No es un bug de producto — en una sesión real de scroll continuo esto no ocurriría — pero sí hacía que las capturas automáticas del propio proyecto fueran poco confiables, así que se corrigió como parte de esta entrega.
+
+## Validación
+
+- Se creó un commit local de respaldo (`14a2253`) antes de tocar componentes principales.
+- TypeScript, ESLint, `next build` y `npm run screenshots` verificados sin errores.
+- Se verificaron con mediciones reales en navegador (`getBoundingClientRect`/`getComputedStyle` vía Playwright, script temporal descartado al terminar) tanto el bug del padding (0px → 128px tras el fix) como el bug del script de capturas (los cuatro bloques quedan con opacidad 1 tras el fix).
+- Se revisaron las tres capturas (Desktop, Tablet, Mobile) verificando que las cuatro categorías aparezcan completas y correctamente espaciadas.
+
+## Decisiones técnicas
+
+- **No se creó un componente de "tarjeta de producto" reutilizable en `lib/`**: `ProductRow` vive como una función local dentro de `FeaturedCollection.tsx`, no en el sistema de animaciones ni en un archivo compartido — es contenido específico de una sección, no una pieza reutilizable de infraestructura como sí lo son `Reveal` o `Parallax`.
+- **Las fotografías son `4:5` en vez de reutilizar el `3:4` de Craftsmanship**: una proporción propia para esta sección refuerza que es el punto fotográfico central de la página, sin dejar de sentirse parte de la misma familia visual (mismo color de placeholder, mismo tratamiento de aparición).
+- **Se corrigió el reset de CSS en vez de agregar `!important` a `FeaturedCollection`**: seguir el patrón previamente usado en Hero/Navbar habría ocultado el síntoma una vez más en un cuarto componente, en lugar de resolver la causa que ya se había identificado y señalado como pendiente en una revisión anterior de este proyecto.

@@ -44,12 +44,22 @@
    RESET
    ========================================================== */
 
-*,
-*::before,
-*::after{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+/* `@layer base` (not bare, unlayered CSS): Tailwind v4 puts its own
+   utilities inside `@layer theme, base, components, utilities`, and
+   unlayered CSS always wins over ANY layered CSS regardless of
+   specificity (CSS Cascade Layers spec). Left unlayered, this reset would
+   silently beat every Tailwind margin/padding utility site-wide unless
+   each one were marked `!important` by hand. */
+@layer base{
+
+  *,
+  *::before,
+  *::after{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+  }
+
 }
 
 html{

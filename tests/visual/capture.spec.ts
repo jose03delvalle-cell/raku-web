@@ -22,12 +22,19 @@ for (const route of routes) {
       const step = 400;
       const delay = 120;
       let scrolled = 0;
-      const height = document.body.scrollHeight;
-      while (scrolled < height) {
+      // Re-read scrollHeight every iteration rather than snapshotting it
+      // once: a one-time snapshot can under-report the final height (e.g.
+      // before late layout settles), silently stopping the walk short and
+      // leaving whatever is below never scrolled into view — which then
+      // gets captured mid-way through its IntersectionObserver reveal.
+      while (scrolled < document.body.scrollHeight) {
         window.scrollBy(0, step);
         scrolled += step;
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
+      // Explicit final scroll to the true bottom as a safety net — cheap
+      // and idempotent if the loop above already got there.
+      window.scrollTo(0, document.body.scrollHeight);
       // Pause at the bottom: elements revealed on this last step (e.g. a
       // closing caption with its own animation delay) need time to finish
       // before we scroll away and capture.

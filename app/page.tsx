@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import BrandStatement from "@/components/BrandStatement";
 import Craftsmanship from "@/components/Craftsmanship";
+import FeaturedCollection from "@/components/FeaturedCollection";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <Hero />
       <BrandStatement />
       <Craftsmanship />
+      <FeaturedCollection />
     </>
   );
 }
