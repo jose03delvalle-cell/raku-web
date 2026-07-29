@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Container from "./Container";
 import { Reveal, DISTANCE, DURATION } from "@/lib/animations";
@@ -42,10 +43,19 @@ export default function Catalog() {
           {products.map((product, index) => (
             <Reveal key={product.slug} animation="fade-up" delay={Math.min(index, 5) * 0.06} distance={DISTANCE.sm}>
               <Link href={`/products/${product.slug}`} className="group block">
-                <div
-                  className="aspect-[4/5] w-full transition-opacity duration-700 ease-out group-hover:opacity-90"
-                  style={{ backgroundColor: product.colors[0].hex }}
-                />
+                <div className="relative aspect-[4/5] w-full overflow-hidden transition-opacity duration-700 ease-out group-hover:opacity-90">
+                  {product.hasPhotography && product.colors[0].main ? (
+                    <Image
+                      src={product.colors[0].main}
+                      alt={product.name}
+                      fill
+                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0" style={{ backgroundColor: product.colors[0].hex }} />
+                  )}
+                </div>
                 <div className="mt-5 flex items-baseline justify-between gap-4">
                   <h3
                     className="leading-none"

@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(export SCRATCH=\"C:\\\\\\\\Users\\\\\\\\USUARIO\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\claude\\\\\\\\c--Users-USUARIO-Desktop-RAKU-WEB-raku-web\\\\\\\\cdebf938-3ec0-4e07-9531-366c1dc3d118\\\\\\\\scratchpad\")",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git restore *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git branch*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx next *)",
+      "Bash(npx playwright *)",
+      "Bash(npm run *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -fd*)",
+      "Bash(rm *)",
+      "Bash(sudo *)",
+      "Bash(npm install*)",
+      "Bash(npm uninstall*)"
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+import NextImage from "next/image";
+import Link from "next/link";
 import Container from "./Container";
 import { Reveal, Parallax, DISTANCE, DURATION, PARALLAX } from "@/lib/animations";
 
@@ -6,17 +8,17 @@ import { Reveal, Parallax, DISTANCE, DURATION, PARALLAX } from "@/lib/animations
 // since it's identical across all four blocks below (only the label and
 // href differ), and none of that duplication would survive extraction into
 // its own file for a single-page site.
-function ExploreLink({ label }: { label: string }) {
+function ExploreLink({ label, href }: { label: string; href: string }) {
   return (
-    <a
-      href="#"
+    <Link
+      href={href}
       className="group relative inline-flex items-center text-[12px] uppercase tracking-[0.32em] text-[#1B1A18]/75 transition-colors duration-500 hover:text-[#1B1A18]"
     >
       <span className="relative pb-1 transition-transform duration-700 ease-out group-hover:translate-x-1">
         {label}
         <span className="absolute inset-x-0 -bottom-0 h-px origin-left scale-x-0 bg-[#1B1A18]/50 transition-transform duration-700 ease-out group-hover:scale-x-100" />
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -25,20 +27,34 @@ type ProductRowProps = {
   name: string;
   description: string;
   ctaLabel: string;
+  href: string;
+  image?: string;
   imageFirst: boolean;
   delay?: number;
 };
 
-// One editorial spread: a large placeholder photograph and a short block of
-// copy, alternating sides per row so the section reads as a magazine layout
+// One editorial spread: a large photograph and a short block of copy,
+// alternating sides per row so the section reads as a magazine layout
 // rather than a grid. The image gets its own scroll-linked parallax, kept
 // independent of its entrance animation (different elements, no transform
-// conflict) — the same composition already used in Craftsmanship.
-function ProductRow({ index, name, description, ctaLabel, imageFirst, delay = 0 }: ProductRowProps) {
-  const image = (
+// conflict) — the same composition already used in Craftsmanship. Two of
+// the four categories (Chullos, Accessories) have no real photography yet,
+// so they fall back to a plain tinted block rather than a fabricated photo.
+function ProductRow({ index, name, description, ctaLabel, href, image, imageFirst, delay = 0 }: ProductRowProps) {
+  const photo = (
     <Reveal animation="scale-in" delay={delay} className={imageFirst ? "" : "lg:order-2"}>
       <Parallax distance={PARALLAX.base}>
-        <div className="aspect-[4/5] w-full bg-[#DED5C7]" />
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#DED5C7]">
+          {image && (
+            <NextImage
+              src={image}
+              alt={name}
+              fill
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-cover"
+            />
+          )}
+        </div>
       </Parallax>
     </Reveal>
   );
@@ -70,7 +86,7 @@ function ProductRow({ index, name, description, ctaLabel, imageFirst, delay = 0 
 
       <Reveal animation="fade-up" delay={delay + 0.4} distance={DISTANCE.sm}>
         <div className="mt-8">
-          <ExploreLink label={ctaLabel} />
+          <ExploreLink label={ctaLabel} href={href} />
         </div>
       </Reveal>
     </div>
@@ -78,7 +94,7 @@ function ProductRow({ index, name, description, ctaLabel, imageFirst, delay = 0 
 
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-24">
-      {image}
+      {photo}
       {copy}
     </div>
   );
@@ -126,6 +142,8 @@ export default function FeaturedCollection() {
             name="Sweaters"
             description="Hand-knit in undyed alpaca, made to hold warmth without weight."
             ctaLabel="Explore Sweaters"
+            href="/products/sweater"
+            image="/images/products/sweater/ivory-main.jpg"
             imageFirst
           />
 
@@ -134,6 +152,8 @@ export default function FeaturedCollection() {
             name="Scarves"
             description="One continuous thread, wrapped soft around the coldest months."
             ctaLabel="Explore Scarves"
+            href="/products/scarf"
+            image="/images/products/scarf/tan-main.jpg"
             imageFirst={false}
           />
 
@@ -142,6 +162,7 @@ export default function FeaturedCollection() {
             name="Chullos"
             description="The traditional Andean cap, kept true to its origin."
             ctaLabel="Explore Chullos"
+            href="/products/chullo"
             imageFirst
           />
 
@@ -150,6 +171,7 @@ export default function FeaturedCollection() {
             name="Accessories"
             description="Small pieces, shaped by the same unhurried hands."
             ctaLabel="Explore Accessories"
+            href="/products/accessories"
             imageFirst={false}
           />
         </div>

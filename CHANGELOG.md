@@ -401,3 +401,63 @@ Como el Navbar quedó explícitamente congelado, no podía corregir esa lógica.
 - **`ProductGallery` es el único componente cliente nuevo**: el cambio de color al hacer clic necesita estado de React; el resto de cada página de producto (título, specs, historia de la artesana) se quedó como Server Component, siguiendo el mismo criterio ya documentado para `Reveal`/`Stagger` en la entrega original del sistema de animaciones.
 - **Las biografías de las artesanas son explícitamente ficticias**, como autorizó el pedido — se escribieron para sonar específicas y humanas (no genéricas) precisamente para que sea fácil notar y reemplazar cada una cuando existan las historias reales, en vez de dejar un texto tan vago que nadie recuerde que hay que cambiarlo.
 - **No se generó GIF** (mismo motivo que en la entrega anterior: no hay `ffmpeg` disponible en este entorno). Se entregó un video corto (`.webm`, grabación nativa de Playwright) con un recorrido de scroll por todo el sitio, del Hero al Footer.
+
+---
+
+# Etapa 2: dirección de arte completa — fotografía y video reales
+
+## Objetivo
+
+Reemplazar la mayor cantidad posible de contenido de relleno por los recursos visuales reales entregados por la marca (`imagenes-raku`: 38 fotografías + 1 video), analizando, clasificando y conectando cada archivo con el producto, la artesana o la sección correcta — sin indicación manual de dónde va cada imagen. Hero, Navbar, BrandStatement y Craftsmanship permanecieron congelados.
+
+## Análisis previo (antes de tocar ningún archivo)
+
+Se generaron miniaturas de las 38 imágenes para revisarlas una por una (los originales pesan hasta 34MB cada una) y se clasificaron por contenido real, no por nombre de archivo (todos son hashes opacos tipo `hf_2026...`):
+
+- **9 fotografías de artesanas/proceso**: 5 retratos individuales distintos + 2 tomas de una foto grupal (7 tejedoras) + 2 tomas de una misma artesana hilando al aire libre.
+- **18 fotografías de producto** (estudio, fondo crema, flotando): 3 sweaters (marfil, café/cuello alto, rosa), 1 cardigan, 1 poncho, 2 bufandas (tostado, óxido), 1 par de guantes, 1 par de guantes sin dedos, 2 gorros/beanies (camel, gris) — con variantes/ángulos alternativos de varias.
+- **9 fotografías de modelo** (retrato, mismos productos puestos).
+- **2 fotografías de macro-textura** de tejido.
+- **1 video** (1280×720, 8 segundos): alpacas pastando en la puna, con nevados al fondo.
+- Ningún archivo correspondía a un logo nuevo (el logo actual, `logo-raku.png`, ya existente en el proyecto, se mantuvo).
+
+**Once tipos de prenda existen en el catálogo; la fotografía real solo cubría siete**: Sweater, Cardigan, Poncho, Scarf, Gloves, Fingerless Gloves y Beanie. **Cape, Chullo, Shawl y Accessories no tienen ninguna fotografía real entre los 38 archivos** — ninguna imagen entregada muestra un chullo (gorro con orejeras), un shawl (manto ancho distinto de la bufanda/poncho) ni un ítem de "accesorios" genérico, y solo existía una prenda con silueta de manto/capa, asignada a Poncho por ser la más fiel al original andino. Estas cuatro fichas se mantienen con el mismo bloque de color plano ya usado antes (nunca una foto inventada) y con un aviso explícito en su página de producto.
+
+Se descartó deliberadamente una fotografía (modelo femenino, sweater marfil + bufanda) por tener un texto tipo marca de agua ilegible/deformado ("Pare.Maoue", "II SCLIA J") generado junto con la imagen — se usó en su lugar la otra toma casi idéntica de la misma sesión, sin ese defecto.
+
+## Organización de archivos
+
+- `public/images/artisans/` — 5 retratos + 1 foto grupal.
+- `public/images/fiber/` — 1 foto de hilado + 2 macro-texturas.
+- `public/images/products/<slug>/` — foto principal y foto de modelo por color, para cada uno de los 7 productos con fotografía real.
+- `public/videos/alpacas-highlands.mp4` — el video, sin recomprimir (ver nota de validación).
+- Todas las imágenes se redimensionaron (máx. 1200–1600px de lado largo) y se convirtieron a JPEG calidad 88 antes de copiarlas — los 34 archivos ocupan en total 37MB en vez de los cientos de MB que habrían pesado los PNG originales sin comprimir. Ninguna ruta existente se rompió: `hero-raku.png` y `logo-raku.png` no se movieron ni renombraron.
+
+## Cambios realizados
+
+- **`lib/products.ts` reestructurado por completo**: cada color ahora es un objeto con foto principal, foto de modelo y galería opcional (antes era solo un hex). Se agregaron los campos pedidos — `characteristics`, `benefits`, `knitStyle`, `texture`, `warmthLevel`, `feel` — con contenido específico investigado por tipo de prenda (por ejemplo, los guantes sin dedos mencionan su franja de patrón fair-isle y por qué se dejan los dedos libres; el poncho explica su construcción de una sola pieza sin costuras de hombro). Se agregó `hasPhotography` por producto.
+- **`lib/artisans.ts`** ahora incluye `photo` (ruta real) y `specialty`, como pedía el brief.
+- **`ProductGallery`** (el componente cliente con el selector de color) ahora muestra la fotografía real de cada color y la cambia al hacer clic; cuando el producto no tiene fotografía (`hasPhotography: false`), muestra el color real como bloque plano y lo dice explícitamente en pantalla, en vez de simular una foto que no existe.
+- **Textura macro por producto**: en vez de fotografiar una macro dedicada para cada uno de los 7 productos con foto, se usa la misma fotografía real del producto en un recorte ampliado (CSS `background-size`) — una técnica estándar y honesta cuando no existe una toma macro dedicada para cada color, en vez de inventar una imagen nueva.
+- **`OurArtisans`** ahora muestra la fotografía grupal como banner y la fotografía real de cada una de las 4 artesanas destacadas (antes, bloques de color).
+- **`OurFiber`** ahora usa la fotografía real de hilado a mano y las dos macro-texturas reales (antes, un bloque de color).
+- **`VideoSection`** ahora reproduce el video real de alpacas (`autoplay muted loop playsInline`, sin controles ni sonido) en vez del bloque oscuro de marcador de posición.
+- **`FeaturedCollection`** (no estaba en la lista de secciones congeladas) también se actualizó: Sweaters y Scarves muestran su fotografía real; Chullos y Accessories mantienen el bloque de color, ya que tampoco tienen fotografía. Cada bloque ahora enlaza a su página de producto real.
+- **`Catalog`** muestra la fotografía principal real de cada producto que la tiene; los 4 sin fotografía muestran su color real sin pretender ser una foto.
+- Página de producto: se agregaron las secciones "Characteristics" y "Benefits", y la ficha del artesano ahora usa su fotografía real más su especialidad, comunidad y región.
+- No se modificó Hero, Navbar, BrandStatement ni Craftsmanship.
+
+## Validación
+
+- Se creó un commit local de respaldo (`a9dbcd8`) antes de tocar cualquier archivo.
+- TypeScript, ESLint y `next build` verificados sin errores — las 11 páginas de producto se generan estáticamente, incluidas las 4 sin fotografía.
+- Se verificó en navegador real (Playwright, scripts temporales descartados al terminar): el video carga correctamente (1280×720, ~8s, sin errores), el selector de color de Sweater cambia la fotografía principal al instante, y la página de Cape (sin fotografía) muestra el aviso de "fotografía en progreso" en vez de fallar o mostrar una imagen incorrecta.
+- Se revisó visualmente la captura completa de escritorio, sección por sección, confirmando que cada fotografía aparece en el lugar correcto y que ninguna imagen se repite entre secciones.
+- **Nota sobre el video**: no hay `ffmpeg` disponible en este entorno para comprimirlo, así que `alpacas-highlands.mp4` se copió tal cual (~15MB). Es aceptable para esta página piloto privada, pero antes de producción conviene comprimirlo (H.264/VP9 a un bitrate menor) con una herramienta externa.
+
+## Decisiones técnicas
+
+- **Nunca se inventó una fotografía donde no existía una real**: para Cape, Chullo, Shawl y Accessories se mantuvo el mismo bloque de color plano ya usado en la entrega anterior, ahora con un aviso explícito en la página de producto. La alternativa — reutilizar la foto del poncho para la capa, o la de un gorro liso para el chullo — habría sido exactamente la "fotografía mal ubicada" que el pedido pidió evitar.
+- **Los 3 colores de "Sweater" corresponden a 3 prendas fotografiadas con textura y cuello distintos** (cable marfil, cuello alto acanalado café, punto texturizado rosa) en vez de forzar una sola prenda en 3 tintes. Dado que la marca insiste en que "ninguna prenda es exactamente igual a otra" (tejido 100% a mano), esta variación entre colores refuerza el propio mensaje de la marca en vez de contradecirlo.
+- **Cada fotografía se usó una sola vez en todo el sitio**: se descartaron intencionalmente las tomas casi duplicadas (por ejemplo, la segunda foto del grupo de artesanas, o la segunda toma de la artesana hilando al aire libre) en vez de repetirlas en dos secciones distintas.
+- **La atribución de artesana por producto no cambió respecto a la entrega anterior**: no hay forma de verificar qué artesana ficticia "debería" corresponder a qué fotografía real, así que se mantuvo el emparejamiento 1 a 1 ya existente (5 artesanas, 5 fotos distintas) en vez de inventar una nueva asignación sin base real.

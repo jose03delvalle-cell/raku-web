@@ -1,28 +1,44 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { ProductColor } from "@/lib/products";
 
 type ProductGalleryProps = {
   productName: string;
   colors: readonly ProductColor[];
+  hasPhotography: boolean;
 };
 
 // The only interactive piece of a product page: clicking a swatch swaps
-// the main placeholder's color, standing in for a real photo swap once
-// actual photography exists. Kept as its own small client island — the
-// rest of the page stays a server component.
-export default function ProductGallery({ productName, colors }: ProductGalleryProps) {
+// the main photo to that color's real photography. When no photography
+// exists yet for a product (hasPhotography: false), every color renders as
+// a plain tinted block instead — an honest placeholder, not a fabricated
+// photo standing in for one.
+export default function ProductGallery({ productName, colors, hasPhotography }: ProductGalleryProps) {
   const [selected, setSelected] = useState(0);
   const color = colors[selected];
 
   return (
     <div>
       <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
-        <div
-          className="aspect-[4/5] w-full max-w-[640px] transition-colors duration-500 ease-out lg:aspect-[3/4]"
-          style={{ backgroundColor: color.hex }}
-        />
+        <div className="relative aspect-[3/4] w-full max-w-[640px] overflow-hidden bg-[#DED5C7]">
+          {hasPhotography && color.main ? (
+            <Image
+              key={color.main}
+              src={color.main}
+              alt={`${productName} — ${color.name}`}
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover transition-opacity duration-500 ease-out"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 transition-colors duration-500 ease-out"
+              style={{ backgroundColor: color.hex }}
+            />
+          )}
+        </div>
 
         <div className="flex gap-3 lg:flex-col">
           {colors.map((c, index) => (
@@ -52,20 +68,48 @@ export default function ProductGallery({ productName, colors }: ProductGalleryPr
         {color.name}
       </p>
 
-      <div className="mt-16 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {colors.map((c) => (
-          <div key={`gallery-${c.name}`} className="aspect-square w-full" style={{ backgroundColor: c.hex }} />
-        ))}
-        <div className="aspect-square w-full bg-[#DED5C7]" />
-      </div>
+      {hasPhotography && (color.model || (color.gallery && color.gallery.length > 0)) && (
+        <div className="mt-16 grid grid-cols-2 gap-4 lg:grid-cols-3">
+          {color.model && (
+            <div className="relative aspect-square w-full overflow-hidden bg-[#DED5C7]">
+              <Image
+                src={color.model}
+                alt={`${productName} worn — ${color.name}`}
+                fill
+                sizes="33vw"
+                className="object-cover"
+              />
+            </div>
+          )}
+          {color.gallery?.map((src) => (
+            <div key={src} className="relative aspect-square w-full overflow-hidden bg-[#DED5C7]">
+              <Image src={src} alt={`${productName} — ${color.name}`} fill sizes="33vw" className="object-cover" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!hasPhotography && (
+        <p className="mt-8 max-w-[380px] text-sm leading-6 text-[#4D3A2E]/60">
+          Photography for this piece is still in progress — the color above
+          is a true swatch, not a finished photo.
+        </p>
+      )}
 
       <div className="mt-16">
         <p className="text-[12px] uppercase tracking-[0.55em] text-[#7B6653]">Macro Texture</p>
-        <div className="mt-6 aspect-[16/7] w-full" style={{ backgroundColor: color.hex, filter: "brightness(0.92)" }} />
-        <p className="mt-4 max-w-[420px] text-sm leading-6 text-[#4D3A2E]/70">
-          A close view of the {productName.toLowerCase()}&apos;s stitch —
-          real macro photography to follow.
-        </p>
+        {hasPhotography && color.main ? (
+          // A real close-up, not a separate macro photoshoot: the same
+          // photo, scaled and repositioned to read as a detail crop —
+          // an honest, standard technique when dedicated macro shots
+          // don't exist yet for every colorway.
+          <div
+            className="mt-6 aspect-[16/7] w-full bg-cover bg-center"
+            style={{ backgroundImage: `url(${color.main})`, backgroundSize: "230%" }}
+          />
+        ) : (
+          <div className="mt-6 aspect-[16/7] w-full" style={{ backgroundColor: color.hex, filter: "brightness(0.92)" }} />
+        )}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Container from "./Container";
 import { Reveal, Parallax, Stagger, DISTANCE, DURATION, PARALLAX } from "@/lib/animations";
 
@@ -76,11 +77,46 @@ export default function OurFiber() {
             </div>
           </div>
 
-          <Reveal animation="scale-in" delay={0.15}>
-            <Parallax distance={PARALLAX.base}>
-              <div className="aspect-[4/5] w-full bg-[#DED5C7]" />
-            </Parallax>
-          </Reveal>
+          <div>
+            <Reveal animation="scale-in" delay={0.15}>
+              <Parallax distance={PARALLAX.base}>
+                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                  <Image
+                    src="/images/fiber/spinning.jpg"
+                    alt="An artisan hand-spinning alpaca fiber in the Puno highlands"
+                    fill
+                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              </Parallax>
+            </Reveal>
+
+            <div className="mt-6 grid grid-cols-2 gap-6">
+              <Reveal animation="fade-in" delay={0.3}>
+                <div className="relative aspect-square w-full overflow-hidden">
+                  <Image
+                    src="/images/fiber/macro-1.jpg"
+                    alt="Macro detail of hand-knit baby alpaca texture"
+                    fill
+                    sizes="(min-width: 1024px) 22vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+              </Reveal>
+              <Reveal animation="fade-in" delay={0.38}>
+                <div className="relative aspect-square w-full overflow-hidden">
+                  <Image
+                    src="/images/fiber/macro-2.jpg"
+                    alt="Macro detail of hand-knit baby alpaca texture"
+                    fill
+                    sizes="(min-width: 1024px) 22vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+              </Reveal>
+            </div>
+          </div>
         </div>
       </Container>
     </section>

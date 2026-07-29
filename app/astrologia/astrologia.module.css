@@ -1,0 +1,35 @@
+/* Entrance animation that plays automatically on mount — no JavaScript,
+   no IntersectionObserver. Unlike a scroll-triggered reveal, this can never
+   get stuck at opacity:0 on mobile browsers where a scroll observer fails
+   to fire: the animation runs to completion purely on elapsed time. */
+.fadeUp {
+  opacity: 0;
+  transform: translateY(var(--fade-distance, 16px));
+  animation: astrologiaFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--fade-delay, 0s);
+}
+
+@keyframes astrologiaFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeUp {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Belt-and-suspenders: if for any reason the animation never runs (e.g. a
+   browser that parses the keyframe rule but not the animation shorthand),
+   the content must still end up visible instead of stuck at opacity:0. */
+@supports not (animation-name: astrologiaFadeUp) {
+  .fadeUp {
+    opacity: 1;
+    transform: none;
+  }
+}

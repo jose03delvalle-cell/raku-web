@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Container from "./Container";
 import { Reveal, Parallax, DISTANCE, DURATION, PARALLAX } from "@/lib/animations";
 import { artisans } from "@/lib/artisans";
@@ -43,7 +44,19 @@ export default function OurArtisans() {
           </Reveal>
         </div>
 
-        <div className="mt-28 flex flex-col gap-28 lg:mt-40 lg:gap-40">
+        <Reveal animation="fade-in" delay={0.2}>
+          <div className="relative mt-20 aspect-[21/9] w-full overflow-hidden lg:mt-28">
+            <Image
+              src="/images/artisans/group.jpg"
+              alt="A group of RAKU weavers in Puno"
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+        </Reveal>
+
+        <div className="mt-20 flex flex-col gap-28 lg:mt-28 lg:gap-40">
           {FEATURED.map((artisan, index) => {
             const imageFirst = index % 2 === 0;
             const delay = index * 0.05;
@@ -51,7 +64,15 @@ export default function OurArtisans() {
             const portrait = (
               <Reveal animation="scale-in" delay={delay} className={imageFirst ? "" : "lg:order-2"}>
                 <Parallax distance={PARALLAX.sm}>
-                  <div className="aspect-[4/5] w-full" style={{ backgroundColor: artisan.portraitTone }} />
+                  <div className="relative aspect-[4/5] w-full overflow-hidden">
+                    <Image
+                      src={artisan.photo}
+                      alt={artisan.name}
+                      fill
+                      sizes="(min-width: 1024px) 45vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
                 </Parallax>
               </Reveal>
             );
@@ -60,7 +81,7 @@ export default function OurArtisans() {
               <div className={imageFirst ? "" : "lg:order-1"}>
                 <Reveal animation="fade-up" delay={delay + 0.1} distance={DISTANCE.sm}>
                   <p className="text-[12px] uppercase tracking-[0.3em] text-[#A89D90]">
-                    {artisan.community} · {artisan.years} years weaving
+                    {artisan.community}, {artisan.region} · {artisan.years} years weaving
                   </p>
                 </Reveal>
 
@@ -75,6 +96,12 @@ export default function OurArtisans() {
                   >
                     {artisan.name}
                   </h3>
+                </Reveal>
+
+                <Reveal animation="fade-up" delay={delay + 0.24} distance={DISTANCE.sm}>
+                  <p className="mt-2 text-[12px] uppercase tracking-[0.2em] text-[#7B6653]">
+                    {artisan.specialty}
+                  </p>
                 </Reveal>
 
                 <Reveal animation="fade-in" delay={delay + 0.3} duration={DURATION.slow}>

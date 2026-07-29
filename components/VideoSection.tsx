@@ -1,11 +1,9 @@
 import Container from "./Container";
 import { Reveal, Parallax } from "@/lib/animations";
 
-// No real footage exists yet — this stands in for a silent, looping,
-// ambient clip (muted, no controls, no autoplay burst) in the same spirit
-// as the placeholder photography used elsewhere. When the real footage is
-// ready, this block becomes a <video autoPlay muted loop playsInline>
-// filling the same frame.
+// Ambient, silent, looping footage — no controls, no sound, no autoplay
+// burst — the least aggressive way to bring motion into the page. Muted
+// autoplay is what makes browsers allow it to autoplay at all.
 export default function VideoSection() {
   return (
     // Warm dark brown rather than pure charcoal: still reads as cinematic
@@ -14,10 +12,18 @@ export default function VideoSection() {
     // luminance difference to read against, instead of matching it exactly.
     <section className="relative h-[100dvh] overflow-hidden bg-[#4D3A2E]">
       <Parallax as="div" className="absolute inset-0" distance={16}>
-        <div className="absolute inset-0 bg-[#3E3024]" />
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          src="/videos/alpacas-highlands.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+        />
       </Parallax>
 
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_50%,rgba(0,0,0,0),rgba(0,0,0,0.45)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_50%,rgba(0,0,0,0.15),rgba(0,0,0,0.55)_100%)]" />
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
         <Container>
@@ -46,8 +52,8 @@ export default function VideoSection() {
 
           <Reveal animation="fade-in" delay={0.35}>
             <p className="mx-auto mt-6 max-w-[440px] text-base leading-7 text-[#F8F6F2]/60">
-              Footage from Puno, coming soon — the alpaca, the altitude, and
-              the hands that turn one into the other.
+              Alpacas grazing above 4,000 meters in the Peruvian highlands —
+              before the fiber, before the thread.
             </p>
           </Reveal>
         </Container>
