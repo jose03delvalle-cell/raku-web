@@ -16,19 +16,17 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "RAKU",
-    template: "%s | RAKU",
+    default: "Alexandra Loayza | Astrología",
+    template: "%s | Alexandra Loayza | Astrología",
   },
   description:
-    "Luxury handcrafted alpaca garments from Peru. Timeless pieces woven by artisan communities and designed for the world.",
+    "Alexandra Loayza | Astrología. Consultas de astrología personalizadas para guiar tu camino.",
   keywords: [
-    "alpaca",
-    "Peru",
-    "luxury",
-    "handcrafted",
-    "artisan",
-    "Raku",
-    "baby alpaca",
+    "astrología",
+    "Alexandra Loayza",
+    "carta astral",
+    "horóscopo",
+    "consultas de astrología",
   ],
 };
 
